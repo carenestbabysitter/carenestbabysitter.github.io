@@ -5,6 +5,8 @@ import {
   Routes,
   Route,
   Link,
+  NavLink,
+  useLocation,
 } from "react-router-dom";
 import Register from "./Register";
 import Login from "./Login";
@@ -25,11 +27,13 @@ import PasswordRecovery from "./PasswordRecovery";
 import SEO from "./SEO";
 import careNestLogo from "./logo.svg";
 import "./App.css";
+import "./theme.css";
 import "./i18n";
 
-function App() {
+function SiteHeader() {
   const { t, i18n } = useTranslation();
   const [role, setRole] = useState(() => localStorage.getItem("role"));
+  const isArabic = (i18n.resolvedLanguage || i18n.language)?.startsWith("ar");
 
   useEffect(() => {
     const syncRole = () => setRole(localStorage.getItem("role"));
@@ -49,57 +53,102 @@ function App() {
     window.location.assign(import.meta.env.BASE_URL);
   };
 
+  const [menuOpen, setMenuOpen] = useState(false);
+  const location = useLocation();
+
+  useEffect(() => { setMenuOpen(false); }, [location.pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onKey = (event) => { if (event.key === "Escape") setMenuOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
+
+  const navClass = ({ isActive }) => (isActive ? "nav-link active" : "nav-link");
+
+  return (
+    <header className={menuOpen ? "app-header menu-open" : "app-header"}>
+      <Link className="brand" to="/">
+        <img className="brand-logo" src={careNestLogo} alt="" aria-hidden="true" />
+        <span>{t("brandName")}</span>
+      </Link>
+
+      <button
+        type="button"
+        className="menu-toggle"
+        aria-expanded={menuOpen}
+        aria-controls="primary-navigation"
+        aria-label={isArabic ? "القائمة" : "Menu"}
+        onClick={() => setMenuOpen((open) => !open)}
+      >
+        <span className="menu-toggle-bar" aria-hidden="true" />
+        <span className="menu-toggle-bar" aria-hidden="true" />
+        <span className="menu-toggle-bar" aria-hidden="true" />
+      </button>
+
+      <nav id="primary-navigation" className="app-nav" aria-label={t("mainNavigation")}>
+        <div className="nav-group nav-primary">
+          <NavLink className={navClass} to="/" end>{t("home")}</NavLink>
+          <NavLink className={navClass} to="/about">{t("aboutus")}</NavLink>
+          <NavLink className={navClass} to="/services">{t("services")}</NavLink>
+          <NavLink className={navClass} to="/policies">{t("communityPolicies")}</NavLink>
+          <NavLink className={navClass} to="/blacklist">{t("blacklistTitle")}</NavLink>
+          <NavLink className={navClass} to="/contact">{t("contactus")}</NavLink>
+        </div>
+        <div className="nav-group nav-account">
+          {role === "user" && <>
+            <NavLink className={navClass} to="/available-babysitters">{t("findCare")}</NavLink>
+            <NavLink className={navClass} to="/bookings">{t("myBookings")}</NavLink>
+          </>}
+          {role === "babysitter" && <>
+            <NavLink className={navClass} to="/bookings">{t("bookingRequests")}</NavLink>
+            <NavLink className={navClass} to="/my-profile">{t("myProfile")}</NavLink>
+            <NavLink className={navClass} to="/edit-profile">{t("editProfile")}</NavLink>
+          </>}
+          {role === "admin" && <NavLink className={navClass} to="/admin-panel">{t("adminPanel")}</NavLink>}
+          {role && <NavLink className={navClass} to="/account-security">{t("accountSecurity")}</NavLink>}
+          {!role && <>
+            <NavLink className={navClass} to="/login">{t("login")}</NavLink>
+            <Link className="nav-signup" to="/register">{t("register")}</Link>
+          </>}
+          {role && <button type="button" className="nav-logout" onClick={logout}>{t("logout")}</button>}
+          <div className="language-switcher" role="group" aria-label="Language">
+            <button type="button" className={isArabic ? "active" : ""} aria-pressed={isArabic} onClick={() => changeLanguage("ar")}>عربي</button>
+            <button type="button" className={!isArabic ? "active" : ""} aria-pressed={!isArabic} onClick={() => changeLanguage("en")}>EN</button>
+          </div>
+        </div>
+      </nav>
+    </header>
+  );
+}
+
+function SiteFooter() {
+  const { t } = useTranslation();
+  return (
+    <footer className="site-footer">
+      <div className="site-footer-inner">
+        <Link className="brand footer-brand" to="/">
+          <img className="brand-logo" src={careNestLogo} alt="" aria-hidden="true" />
+          <span>{t("brandName")}</span>
+        </Link>
+        <p className="footer-copy">© {new Date().getFullYear()} {t("brandName")}</p>
+      </div>
+    </footer>
+  );
+}
+
+function App() {
+  const { i18n } = useTranslation();
+  const isArabic = (i18n.resolvedLanguage || i18n.language)?.startsWith("ar");
+
   return (
     <div id="Canvas" className="bg-img">
-      <div className="language-switcher">
-        <button
-          type="button"
-          className={(i18n.resolvedLanguage || i18n.language)?.startsWith("ar") ? "active" : ""}
-          onClick={() => changeLanguage("ar")}
-        >
-          عربي
-        </button>
-        <button
-          type="button"
-          className={(i18n.resolvedLanguage || i18n.language)?.startsWith("en") ? "active" : ""}
-          onClick={() => changeLanguage("en")}
-        >
-          English
-        </button>
-      </div>
       <Router basename={import.meta.env.BASE_URL}>
         <SEO />
-        <header className="app-header">
-          <Link className="brand" to="/">
-            <img className="brand-logo" src={careNestLogo} alt="" aria-hidden="true" />
-            <span>{t("brandName")}</span>
-          </Link>
-          <nav className="app-nav" aria-label={t("mainNavigation")}>
-            <Link to="/">{t("home")}</Link>
-            <Link to="/about">{t("aboutus")}</Link>
-            <Link to="/services">{t("services")}</Link>
-            <Link to="/contact">{t("contactus")}</Link>
-            <Link to="/policies">{t("communityPolicies")}</Link>
-            <Link to="/blacklist">{t("blacklistTitle")}</Link>
-            {role === "user" && <>
-              <Link to="/available-babysitters">{t("findCare")}</Link>
-              <Link to="/bookings">{t("myBookings")}</Link>
-            </>}
-            {role === "babysitter" && <>
-              <Link to="/bookings">{t("bookingRequests")}</Link>
-              <Link to="/my-profile">{t("myProfile")}</Link>
-              <Link to="/edit-profile">{t("editProfile")}</Link>
-            </>}
-            {role === "admin" && <Link to="/admin-panel">{t("adminPanel")}</Link>}
-            {!role && <>
-              <Link to="/login">{t("login")}</Link>
-              <Link className="nav-signup" to="/register">{t("register")}</Link>
-            </>}
-            {role && <button className="nav-logout" onClick={logout}>{t("logout")}</button>}
-            {role && <Link to="/account-security">{t("accountSecurity")}</Link>}
-          </nav>
-        </header>
-
+        <a className="skip-link" href="#main-content">{isArabic ? "تخطي إلى المحتوى" : "Skip to content"}</a>
+        <SiteHeader />
+        <div id="main-content" className="app-main" tabIndex={-1}>
         {/* Routes */}
         <Routes>
           <Route path="/" element={new URLSearchParams(window.location.search).has("token") ? <PasswordRecovery reset /> : <Home />} />
@@ -124,6 +173,8 @@ function App() {
           <Route path="/privacy" element={<Policies />} />
           <Route path="/blacklist" element={<Blacklist />} />
         </Routes>
+        </div>
+        <SiteFooter />
       </Router>
     </div>
   );
