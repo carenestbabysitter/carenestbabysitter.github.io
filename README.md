@@ -2,12 +2,12 @@
 
 CareNest is a React application built with Vite. The frontend and backend are maintained and deployed from **separate Git repositories**.
 <p>
-   <img src="https://github.com/dmansour2000/reactjsbabysitterbookingplatformfrontend/blob/main/Screenshot%202026-10-22%20at%209.55.15%E2%80%AFAM.png", width="500" hspace="4"/>
+   <img src="https://github.com/carenestbabysitter/carenestbabysitter.github.io/blob/main/Screenshot%202026-10-22%20at%209.55.15%E2%80%AFAM.png", width="500" hspace="4"/>
 </p>
 
 ## Live website and API
 
-- Frontend (GitHub Pages): [dmansour2000.github.io](https://dmansour2000.github.io/)
+- Frontend (GitHub Pages): [carenestbabysitter.github.io](https://carenestbabysitter.github.io/)
 - Backend API (Render): [nodejsbabysitterbookingplatformbackend.onrender.com](https://nodejsbabysitterbookingplatformbackend.onrender.com)
 
 The production frontend uses the Render API by default. You can override the API base URL at build time with `VITE_API_BASE_URL`.
@@ -27,7 +27,7 @@ Set these values in `.env.local` for local builds. For GitHub Pages, configure t
 
 Set the frontend variable to the OAuth client ID from Google Cloud:
 
-- `VITE_GOOGLE_CLIENT_ID` — Google OAuth web client ID. The current client ID is included as a public frontend default. Add `http://localhost:5173` and `https://dmansour2000.github.io` as authorized JavaScript origins in Google Cloud.
+- `VITE_GOOGLE_CLIENT_ID` — Google OAuth web client ID. The current client ID is included as a public frontend default. Add `http://localhost:5173` and `https://carenestbabysitter.github.io` as authorized JavaScript origins in Google Cloud.
 
 Set the matching backend variables in the backend environment:
 
@@ -90,7 +90,7 @@ The frontend repository is published on GitHub Pages at the site linked above. T
 
 ## Search visibility
 
-The public pages have localized titles and descriptions, canonical URLs, social sharing metadata, and Care Nest organization/site structured data. The production build creates static page shells for GitHub Pages routes so they work on direct visits and crawlers can read each page's metadata. `public/robots.txt` points crawlers to `public/sitemap.xml`. After deployment, verify the site in Google Search Console and submit the sitemap at `https://dmansour2000.github.io/sitemap.xml`. Search engines decide when and whether to index submitted URLs.
+The public pages have localized titles and descriptions, canonical URLs, social sharing metadata, and Care Nest organization/site structured data. The production build creates static page shells for GitHub Pages routes so they work on direct visits and crawlers can read each page's metadata. `public/robots.txt` points crawlers to `public/sitemap.xml`. After deployment, verify the site in Google Search Console and submit the sitemap at `https://carenestbabysitter.github.io/sitemap.xml`. Search engines decide when and whether to index submitted URLs.
 
 Useful scripts:
 
